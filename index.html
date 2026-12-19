@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orbi Router &amp; Satellite Pairing Checker | OrbiWiki Tools</title>
+  <meta name="description" content="Check whether a NETGEAR Orbi add-on satellite pairs with your RBR, RBE, RBRE, CBR, NBR, or LBR router, review wireless daisy-chain limits, and spot incompatible generations before buying.">
+  <link rel="canonical" href="https://orbiwiki.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="OrbiWiki Tools">
+  <meta property="og:title" content="Orbi Router &amp; Satellite Pairing Checker">
+  <meta property="og:description" content="Verify Wi-Fi 7, Wi-Fi 6, Wi-Fi 6E, and Wi-Fi 5 Orbi router and satellite compatibility, Extender Mode exceptions, and maximum satellite limits.">
+  <meta property="og:url" content="https://orbiwiki.github.io/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Orbi Router &amp; Satellite Pairing Checker">
+  <meta name="twitter:description" content="Interactive compatibility lookup for consumer NETGEAR Orbi routers and satellites.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Orbi Router & Satellite Pairing Checker",
+        "url": "https://orbiwiki.github.io/",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "isAccessibleForFree": true,
+        "browserRequirements": "Requires JavaScript for interactive checks",
+        "description": "Client-side compatibility checker for pairing consumer NETGEAR Orbi routers (RBE, RBR, RBRE, CBR, NBR, LBR) with add-on satellites, including daisy-chain and maximum node limits.",
+        "publisher": {
+          "@type": "Organization",
+          "name": "OrbiWiki",
+          "url": "https://orbiwiki.com"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "OrbiWiki Tools",
+            "item": "https://orbiwiki.github.io/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --canvas: #f5f7f6;
+      --surface: #ffffff;
+      --surface-soft: #eef3f1;
+      --ink: #112025;
+      --ink-muted: #4b5d63;
+      --line: #d4dfdb;
+      --accent: #0c7268;
+      --accent-dark: #09564e;
+      --ok-bg: #e7f6f1;
+      --ok-border: #8ecdb9;
+      --ok-ink: #0a5140;
+      --warn-bg: #fef6e4;
+      --warn-border: #ecc372;
+      --warn-ink: #7c4408;
+      --bad-bg: #fdeeee;
+      --bad-border: #e6a3a3;
+      --bad-ink: #881b1b;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--canvas);
+      color: var(--ink);
+      line-height: 1.6;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 3px 10px;
+    }
+
+    main {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 32px 20px 56px;
+    }
+
+    .hero {
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.65rem, 3vw, 2.2rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .lead {
+      margin: 0;
+      max-width: 72ch;
+      color: var(--ink-muted);
+      font-size: 1.02rem;
+    }
+
+    .tool-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+      margin-bottom: 28px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 22px;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+    }
+
+    .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #b9c9c3;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    .field select:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+      border-color: var(--accent);
+    }
+
+    .inline-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 11px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .check-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      margin: 0;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .btn-primary {
+      appearance: none;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.94rem;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dark);
+    }
+
+    .btn-ghost {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 9px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-soft);
+    }
+
+    .presets {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .presets-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      margin: 0 0 9px;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip {
+      appearance: none;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 5px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    .verdict {
+      border-radius: 10px;
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+    }
+
+    .verdict.ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-ink);
+    }
+
+    .verdict.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-ink);
+    }
+
+    .verdict.bad {
+      background: var(--bad-bg);
+      border-color: var(--bad-border);
+      color: var(--bad-ink);
+    }
+
+    .verdict-tag {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+
+    .verdict h2 {
+      margin: 0 0 8px;
+      font-size: 1.24rem;
+      line-height: 1.3;
+    }
+
+    .verdict p {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--ink);
+    }
+
+    .detail-list {
+      margin: 16px 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+
+    .detail-list li {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+    }
+
+    .detail-list strong {
+      display: block;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--ink-muted);
+      margin-bottom: 2px;
+    }
+
+    .alt-box {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      font-size: 0.9rem;
+    }
+
+    .code-pill {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 2px 7px;
+      margin: 2px 4px 2px 0;
+    }
+
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .note-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 18px;
+    }
+
+    .note-card h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      line-height: 1.3;
+    }
+
+    .note-card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+    }
+
+    .decoder {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 24px;
+    }
+
+    .decoder h2 {
+      margin: 0 0 8px;
+      font-size: 1.18rem;
+    }
+
+    .decoder p {
+      margin: 0 0 14px;
+      color: var(--ink-muted);
+      font-size: 0.94rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    th {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      background: var(--surface-soft);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    code {
+      font-family: var(--mono);
+      font-size: 0.86em;
+    }
+
+    .ref-line {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 16px 18px;
+      font-size: 0.95rem;
+    }
+
+    .ref-line a {
+      color: var(--accent-dark);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .ref-line a:hover {
+      color: var(--ink);
+    }
+
+    footer {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 18px 20px 36px;
+      border-top: 1px solid var(--line);
+      color: var(--ink-muted);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 820px) {
+      .tool-grid { grid-template-columns: 1fr; }
+      .notes-grid { grid-template-columns: 1fr; }
+      .inline-row { grid-template-columns: 1fr; }
+      .table-wrap { overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>OrbiWiki Tools</span>
+      </div>
+      <span class="badge">Independent NETGEAR Orbi Reference</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Orbi Router &amp; Satellite Pairing Checker</h1>
+      <p class="lead">Select the exact hardware model code printed on the bottom sticker of your main router and the add-on satellite you plan to buy. This lookup runs entirely in your browser and covers consumer Wi-Fi 7, Wi-Fi 6E, Wi-Fi 6, and Wi-Fi 5 Orbi systems, plus daisy-chain limits and end-of-support warnings.</p>
+    </section>
+
+    <section class="tool-grid" aria-label="Compatibility checker">
+      <div class="panel">
+        <div class="field">
+          <label for="routerSelect">Main router or gateway sticker model</label>
+          <select id="routerSelect"></select>
+        </div>
+
+        <div class="field">
+          <label for="satSelect">Add-on satellite sticker model</label>
+          <select id="satSelect"></select>
+        </div>
+
+        <div class="field inline-row">
+          <div>
+            <label for="satCount">Total satellites after adding this unit</label>
+            <select id="satCount">
+              <option value="1">1 satellite</option>
+              <option value="2" selected>2 satellites</option>
+              <option value="3">3 satellites</option>
+              <option value="4">4 satellites</option>
+              <option value="5">5 satellites</option>
+              <option value="6">6 satellites</option>
+            </select>
+          </div>
+          <label class="check-row" for="wiredToggle">
+            <input type="checkbox" id="wiredToggle">
+            <span>Using wired Ethernet backhaul</span>
+          </label>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn-primary" id="checkBtn">Check Pairing</button>
+          <button type="button" class="btn-ghost" id="resetBtn">Reset</button>
+        </div>
+
+        <div class="presets">
+          <p class="presets-title">Test common buyer traps</p>
+          <div class="chip-group">
+            <button type="button" class="chip" data-r="RBR750" data-s="RBS760">RBR750 + RBS760</button>
+            <button type="button" class="chip" data-r="RBR850" data-s="RBS860">RBR850 + RBS860</button>
+            <button type="button" class="chip" data-r="RBE771" data-s="RBE870">RBE771 + RBE870</button>
+            <button type="button" class="chip" data-r="RBR750" data-s="RBS350">RBR750 + RBS350</button>
+            <button type="button" class="chip" data-r="RBR750" data-s="RBS50Y">RBR750 + RBS50Y</button>
+            <button type="button" class="chip" data-r="RBR50" data-s="RBS350">RBR50 + RBS350</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" aria-live="polite" id="resultPanel">
+        <div id="verdictBox" class="verdict">
+          <span class="verdict-tag" id="verdictTag">Ready</span>
+          <h2 id="verdictTitle">Select your models to check compatibility</h2>
+          <p id="verdictSummary">Choose a router and satellite from the list, or click one of the common trap buttons on the left.</p>
+        </div>
+
+        <ul class="detail-list" id="detailList"></ul>
+
+        <div class="alt-box" id="altBox"></div>
+      </div>
+    </section>
+
+    <section class="notes-grid" aria-label="Key compatibility rules">
+      <article class="note-card">
+        <h3>Wi-Fi 7 tiers never mix</h3>
+        <p>Every RBE Wi-Fi 7 system uses its own backhaul design and firmware branch. An <code>RBE770</code> pairs strictly with an <code>RBE771</code>, not with 370, 870, or 970 hardware. A trailing <code>B</code> marks the Black Edition enclosure and matches the white unit in the same tier.</p>
+      </article>
+      <article class="note-card">
+        <h3>750/850 vs. 760/860 trap</h3>
+        <p>Almost identical white shells hide incompatible Wi-Fi 6 hardware. <code>RBR750</code>, <code>RBR840</code>, and <code>RBR850</code> do not mesh with <code>RBS760</code>, <code>RBS750P</code>, or <code>RBS860</code>. Always read the bottom label rather than comparing photos.</p>
+      </article>
+      <article class="note-card">
+        <h3>Placement and node limits</h3>
+        <p>Plan indoor wireless spacing at 30 to 40 feet (9 to 12 meters), or roughly 25 to 35 feet for 6 GHz backhaul on Wi-Fi 6E and 7 systems through dense walls. Cat5e or Cat6 Ethernet backhaul supports runs up to 328 feet (100 meters).</p>
+      </article>
+    </section>
+
+    <section class="decoder" aria-label="Retail kit code vs sticker code">
+      <h2>Retail kit codes vs. hardware sticker codes</h2>
+      <p>Box labels like <code>RBK752</code> or <code>RBE773</code> describe bundle size (router plus one or two satellites), not the pairing identifier. Confirm the individual router and satellite code on the sticker before ordering used add-ons.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Wi-Fi 7 Series</th>
+              <th>Retail Kit Codes</th>
+              <th>Router Sticker</th>
+              <th>Matching Satellite</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Orbi 970 (Quad-Band)</td>
+              <td><code>RBE972S</code>, <code>RBE973S</code></td>
+              <td><code>RBE971</code> / <code>RBE971B</code></td>
+              <td><code>RBE970</code> / <code>RBE970B</code></td>
+            </tr>
+            <tr>
+              <td>Orbi 870 (Tri-Band)</td>
+              <td><code>RBE872</code>, <code>RBE873</code></td>
+              <td><code>RBE871</code> / <code>RBE871B</code></td>
+              <td><code>RBE870</code> / <code>RBE870B</code></td>
+            </tr>
+            <tr>
+              <td>Orbi 770 (Tri-Band)</td>
+              <td><code>RBE772</code>, <code>RBE773</code></td>
+              <td><code>RBE771</code></td>
+              <td><code>RBE770</code></td>
+            </tr>
+            <tr>
+              <td>Orbi 370 (Dual-Band)</td>
+              <td><code>RBE372</code>, <code>RBE373</code>, <code>RBE374</code></td>
+              <td><code>RBE371</code></td>
+              <td><code>RBE370</code></td>
+            </tr>
+            <tr>
+              <td>Orbi 360</td>
+              <td><code>RBE362</code>, <code>RBE363</code></td>
+              <td><code>RBE361</code></td>
+              <td><code>RBE360</code></td>
+            </tr>
+            <tr>
+              <td>Orbi 260</td>
+              <td><code>RBE262</code>, <code>RBE263</code></td>
+              <td><code>RBE261</code></td>
+              <td><code>RBE260</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="ref-line">
+      Need the full reference tables, placement spacing tips, and June 2026 end-of-support notes before buying a used unit? Browse our <a href="https://orbiwiki.com/orbi-satellite-compatibility-chart">complete Orbi satellite compatibility chart</a> for kit codes and troubleshooting pointers.
+    </div>
+  </main>
+
+  <footer>
+    OrbiWiki is an independent technical reference and is not affiliated with NETGEAR, Inc. Compatibility and support status can change across hardware revisions and firmware branches.
+  </footer>
+
+  <script>
+    (function () {
+      var ROUTERS = [
+        { code: "RBE971", label: "RBE971 / RBE971B (Orbi 970, Quad-Band)", gen: "wifi7", maxSat: 4, daisy: 2, full: ["RBE970", "RBE970B"], limited: [], note: "Black Edition (B) units match white chassis units in the same series." },
+        { code: "RBE871", label: "RBE871 / RBE871B (Orbi 870, Tri-Band)", gen: "wifi7", maxSat: 4, daisy: 2, full: ["RBE870", "RBE870B"], limited: [], note: "Black Edition (B) units match white chassis units in the same series." },
+        { code: "RBE771", label: "RBE771 (Orbi 770, Tri-Band)", gen: "wifi7", maxSat: 4, daisy: 2, full: ["RBE770"], limited: [] },
+        { code: "RBE371", label: "RBE371 (Orbi 370, Dual-Band)", gen: "wifi7", maxSat: 4, daisy: 2, full: ["RBE370"], limited: [] },
+        { code: "RBE361", label: "RBE361 (Orbi 360)", gen: "wifi7", maxSat: 4, daisy: 2, full: ["RBE360"], limited: [] },
+        { code: "RBE261", label: "RBE261 (Orbi 260)", gen: "wifi7", maxSat: 4, daisy: 2, full: ["RBE260"], limited: [] },
+
+        { code: "RBRE960", label: "RBRE960 / RBRE960B (Wi-Fi 6E)", gen: "wifi6e", maxSat: 4, daisy: 2, full: ["RBSE950", "RBSE960", "RBSE960B"], limited: ["RBS40V", "RBS50Y"] },
+        { code: "RBRE950", label: "RBRE950 (Wi-Fi 6E)", gen: "wifi6e", maxSat: 4, daisy: 2, full: ["RBSE950", "RBSE960", "RBSE960B"], limited: ["RBS40V", "RBS50Y"] },
+        { code: "RBR860", label: "RBR860 / RBR860B / RBR860S (Wi-Fi 6)", gen: "wifi6", maxSat: 4, daisy: 2, full: ["RBS860", "RBS860B"], limited: ["RBS40V", "RBS50Y"] },
+        { code: "RBR850", label: "RBR850 (Wi-Fi 6)", gen: "wifi6", maxSat: 4, daisy: 2, full: ["RBS750", "RBS840", "RBS850"], limited: ["RBS350", "RBS40V", "RBS50Y"] },
+        { code: "RBR840", label: "RBR840 (Wi-Fi 6)", gen: "wifi6", maxSat: 4, daisy: 2, full: ["RBS750", "RBS840", "RBS850"], limited: ["RBS350", "RBS40V", "RBS50Y"] },
+        { code: "RBR760", label: "RBR760 (Wi-Fi 6)", gen: "wifi6", maxSat: 4, daisy: 2, full: ["RBS760", "RBS750P"], limited: ["RBS40V", "RBS50Y"] },
+        { code: "RBR750P", label: "RBR750P (Wi-Fi 6)", gen: "wifi6", maxSat: 4, daisy: 2, full: ["RBS760", "RBS750P"], limited: ["RBS40V", "RBS50Y"] },
+        { code: "RBR750", label: "RBR750 (Wi-Fi 6)", gen: "wifi6", maxSat: 4, daisy: 2, full: ["RBS750", "RBS840", "RBS850"], limited: ["RBS350", "RBS40V", "RBS50Y"] },
+        { code: "CBR750", label: "CBR750 (Cable Gateway, Wi-Fi 6)", gen: "wifi6", maxSat: 4, daisy: 2, full: ["RBS750", "RBS840", "RBS850"], limited: ["RBS350", "RBS40V", "RBS50Y"] },
+        { code: "NBR750", label: "NBR750 (5G Cellular, Wi-Fi 6)", gen: "wifi6", maxSat: 4, daisy: 2, full: ["RBS750", "RBS840", "RBS850"], limited: ["RBS40V", "RBS50Y"] },
+        { code: "RBR660", label: "RBR660 (Wi-Fi 6)", gen: "wifi6", maxSat: 4, daisy: 2, full: ["RBS660"], limited: ["RBS40V", "RBS50Y"] },
+        { code: "RBR350", label: "RBR350 (Dual-Band Wi-Fi 6)", gen: "wifi6", maxSat: 4, daisy: 2, full: ["RBS350"], limited: ["RBS40V", "RBS50Y"] },
+
+        { code: "RBR50", label: "RBR50 (Wi-Fi 5 AC, EoS June 2026)", gen: "wifi5", maxSat: 6, daisy: 2, full: ["RBS50", "RBS40", "RBS40V", "RBS50Y", "RBW30", "RBS20", "RBS10"], limited: [], eos: true },
+        { code: "RBR40", label: "RBR40 (Wi-Fi 5 AC)", gen: "wifi5", maxSat: 6, daisy: 2, full: ["RBS50", "RBS40", "RBS40V", "RBS50Y", "RBW30", "RBS20", "RBS10"], limited: [] },
+        { code: "RBR20", label: "RBR20 (Wi-Fi 5 AC)", gen: "wifi5", maxSat: 6, daisy: 2, full: ["RBS50", "RBS40", "RBS40V", "RBS50Y", "RBW30", "RBS20", "RBS10"], limited: [] },
+        { code: "RBR10", label: "RBR10 (Wi-Fi 5 AC)", gen: "wifi5", maxSat: 6, daisy: 2, full: ["RBS50", "RBS40", "RBS40V", "RBS50Y", "RBW30", "RBS20", "RBS10"], limited: [] },
+        { code: "CBR40", label: "CBR40 (Cable Gateway, Wi-Fi 5 AC)", gen: "wifi5", maxSat: 6, daisy: 2, full: ["RBS50", "RBS40", "RBS40V", "RBS50Y", "RBW30", "RBS20", "RBS10"], limited: [] },
+        { code: "LBR20", label: "LBR20 (LTE Gateway, Wi-Fi 5 AC)", gen: "wifi5", maxSat: 6, daisy: 2, full: ["RBS50", "RBS40", "RBS40V", "RBS50Y", "RBW30", "RBS20", "RBS10"], limited: [] },
+        { code: "LBR1020", label: "LBR1020 (Wi-Fi 5 AC)", gen: "wifi5", maxSat: 6, daisy: 2, full: ["RBS50", "RBS40", "RBS40V", "RBS50Y", "RBW30", "RBS20", "RBS10"], limited: [] },
+
+        { code: "ORBI_PRO", label: "Orbi Pro (SXR / SRR commercial)", gen: "pro", maxSat: null, daisy: null, full: [], limited: [] },
+        { code: "THIRD_PARTY", label: "Third-party router (ASUS, TP-Link, eero, ISP)", gen: "third", maxSat: null, daisy: null, full: [], limited: ["RBS40V", "RBS50Y"] }
+      ];
+
+      var SATELLITES = [
+        { code: "RBE970", label: "RBE970 (Orbi 970 Wi-Fi 7)", gen: "wifi7" },
+        { code: "RBE970B", label: "RBE970B (Orbi 970 Black Edition, Wi-Fi 7)", gen: "wifi7" },
+        { code: "RBE870", label: "RBE870 (Orbi 870 Wi-Fi 7)", gen: "wifi7" },
+        { code: "RBE870B", label: "RBE870B (Orbi 870 Black Edition, Wi-Fi 7)", gen: "wifi7" },
+        { code: "RBE770", label: "RBE770 (Orbi 770 Wi-Fi 7)", gen: "wifi7" },
+        { code: "RBE370", label: "RBE370 (Orbi 370 Wi-Fi 7)", gen: "wifi7" },
+        { code: "RBE360", label: "RBE360 (Orbi 360 Wi-Fi 7)", gen: "wifi7" },
+        { code: "RBE260", label: "RBE260 (Orbi 260 Wi-Fi 7)", gen: "wifi7" },
+
+        { code: "RBSE960", label: "RBSE960 (Wi-Fi 6E)", gen: "wifi6e" },
+        { code: "RBSE960B", label: "RBSE960B (Wi-Fi 6E Black Edition)", gen: "wifi6e" },
+        { code: "RBSE950", label: "RBSE950 (Wi-Fi 6E)", gen: "wifi6e" },
+        { code: "RBS860", label: "RBS860 (Wi-Fi 6)", gen: "wifi6" },
+        { code: "RBS860B", label: "RBS860B (Wi-Fi 6 Black Edition)", gen: "wifi6" },
+        { code: "RBS850", label: "RBS850 (Wi-Fi 6)", gen: "wifi6" },
+        { code: "RBS840", label: "RBS840 (Wi-Fi 6)", gen: "wifi6" },
+        { code: "RBS760", label: "RBS760 (Wi-Fi 6)", gen: "wifi6" },
+        { code: "RBS750P", label: "RBS750P (Wi-Fi 6)", gen: "wifi6" },
+        { code: "RBS750", label: "RBS750 (Wi-Fi 6)", gen: "wifi6" },
+        { code: "RBS660", label: "RBS660 (Wi-Fi 6)", gen: "wifi6" },
+        { code: "RBS350", label: "RBS350 (Dual-Band Wi-Fi 6)", gen: "wifi6" },
+
+        { code: "RBS50", label: "RBS50 (Wi-Fi 5 AC, EoS June 2026)", gen: "wifi5", eos: true },
+        { code: "RBS40", label: "RBS40 (Wi-Fi 5 AC)", gen: "wifi5" },
+        { code: "RBS40V", label: "RBS40V (Voice, Wi-Fi 5 AC)", gen: "wifi5" },
+        { code: "RBS50Y", label: "RBS50Y (Outdoor, Wi-Fi 5 AC)", gen: "wifi5" },
+        { code: "RBW30", label: "RBW30 (Wall Plug, Wi-Fi 5 AC)", gen: "wifi5" },
+        { code: "RBS20", label: "RBS20 (Wi-Fi 5 AC)", gen: "wifi5" },
+        { code: "RBS10", label: "RBS10 (Dual-Band Wi-Fi 5 AC, EoS June 2026)", gen: "wifi5", eos: true },
+
+        { code: "ORBI_PRO_SAT", label: "Orbi Pro Satellite (SXS / SRS)", gen: "pro" }
+      ];
+
+      var GEN_LABELS = {
+        wifi7: "Wi-Fi 7 (RBE Series)",
+        wifi6e: "Wi-Fi 6E (RBRE / RBSE)",
+        wifi6: "Wi-Fi 6 (RBR / RBS)",
+        wifi5: "Wi-Fi 5 (Legacy AC)",
+        pro: "Orbi Pro (Commercial)",
+        third: "Non-Orbi Router"
+      };
+
+      function evaluatePairing(routerCode, satCode, totalCount, isWired) {
+        var r = ROUTERS.find(function (x) { return x.code === routerCode; });
+        var s = SATELLITES.find(function (x) { return x.code === satCode; });
+        if (!r || !s) {
+          return { level: "bad", tag: "Unknown", title: "Model not found", summary: "Pick models from the dropdowns.", details: [], alts: [] };
+        }
+
+        var details = [];
+        var level = "bad";
+        var tag = "Incompatible";
+        var title = r.code + " does not pair with " + s.code;
+        var summary = "";
+
+        if (r.gen === "pro" || s.gen === "pro") {
+          level = "bad";
+          tag = "Separate Line";
+          title = "Orbi Pro does not mix with consumer Orbi";
+          summary = "Commercial Orbi Pro hardware (SXR, SXS, SRR, SRS) runs separate firmware and is tracked on its own compatibility matrix. It will not sync with consumer RBR, RBRE, or RBE units.";
+        } else if (r.gen === "third") {
+          if (s.code === "RBS40V" || s.code === "RBS50Y") {
+            level = "warn";
+            tag = "Extender Mode Only";
+            title = s.code + " works only in Extender Mode";
+            summary = "Standard Orbi satellites cannot extend third-party routers. Only RBS40V (Voice) and RBS50Y (Outdoor) include a dedicated Extender Mode for third-party routers, at reduced throughput and without native Orbi mesh features.";
+          } else {
+            level = "bad";
+            tag = "Not Supported";
+            title = s.code + " requires a matching Orbi router";
+            summary = "Standard Orbi satellites cannot operate as universal Wi-Fi extenders behind ASUS, TP-Link, eero, or ISP gateways. Only legacy RBS40V and RBS50Y support dedicated Extender Mode.";
+          }
+        } else if (r.full.indexOf(s.code) !== -1) {
+          level = "ok";
+          tag = "Fully Compatible";
+          title = r.code + " pairs natively with " + s.code;
+          summary = "This router and satellite belong to the same compatible hardware group and support full Orbi mesh syncing.";
+          if (r.code === "RBR50" && s.code === "RBS10") {
+            level = "warn";
+            tag = "Compatible With Speed Caveat";
+            summary = "RBR50 and RBS10 pair on Wi-Fi 5, but connecting a dual-band RBS10 to a tri-band RBR50 lowers wireless speeds for clients attached to that RBS10.";
+          }
+          if (r.note) {
+            details.push({ k: "Edition note", v: r.note });
+          }
+          if (r.gen === "wifi5") {
+            details.push({ k: "Firmware prep", v: "When adding a used Wi-Fi 5 satellite to an existing mesh, manually match both units' firmware builds before syncing." });
+          }
+        } else if (r.limited.indexOf(s.code) !== -1) {
+          level = "warn";
+          tag = "Limited Compatibility";
+          if (s.code === "RBS350") {
+            title = r.code + " + RBS350 works with lower performance";
+            summary = "RBS350 can pair with " + r.code + ", but devices connected to the RBS350 run at lower performance than RBS750 or RBS850 nodes.";
+          } else {
+            title = r.code + " + " + s.code + " requires Extender Mode";
+            summary = s.code + " connects to " + r.code + " only in dedicated Extender Mode, which typically reduces mesh features and overall performance compared with native satellites.";
+          }
+        } else {
+          level = "bad";
+          tag = "Incompatible";
+          if (r.gen === "wifi7" && s.gen === "wifi7") {
+            title = r.code + " and " + s.code + " are different Wi-Fi 7 tiers";
+            summary = "Wi-Fi 7 Orbi systems are locked 1-to-1 by series. Even within Wi-Fi 7, satellites do not cross-pair across 260, 360, 370, 770, 870, or 970 families.";
+          } else if ((r.code === "RBR750" || r.code === "RBR840" || r.code === "RBR850" || r.code === "CBR750" || r.code === "NBR750") && (s.code === "RBS760" || s.code === "RBS750P" || s.code === "RBS860" || s.code === "RBS860B")) {
+            summary = "Despite nearly identical styling, the 750/840/850 Wi-Fi 6 family does not mesh with 760, 750P, or 860 satellites. Check the exact sticker model before buying.";
+          } else if (r.code === "NBR750" && s.code === "RBS350") {
+            summary = "RBS350 is not listed as compatible with the NBR750 5G cellular router. Stick to RBS750, RBS840, or RBS850 for native mesh support.";
+          } else if (r.gen === "wifi5" && s.gen !== "wifi5") {
+            summary = "Wi-Fi 5 (legacy AC) routers do not sync with RBS350 or any Wi-Fi 6, Wi-Fi 6E, or Wi-Fi 7 satellite.";
+          } else if (r.gen !== "wifi5" && s.gen === "wifi5") {
+            summary = "Standard Wi-Fi 5 satellites (RBS50, RBS40, RBW30, RBS20, RBS10) do not join Wi-Fi 6, Wi-Fi 6E, or Wi-Fi 7 meshes. Only RBS40V and RBS50Y offer limited Extender Mode.";
+          } else {
+            summary = "These two hardware families use incompatible backhaul and firmware branches and will fail to sync as a mesh pair.";
+          }
+        }
+
+        if (r.maxSat !== null) {
+          var spacing = (r.gen === "wifi6e" || r.gen === "wifi7")
+            ? "25 to 35 ft (6 GHz backhaul through dense walls) or 30 to 40 ft open indoor; up to 328 ft (100 m) wired Cat5e/Cat6."
+            : "30 to 40 ft (9 to 12 m) indoor wireless; up to 328 ft (100 m) wired Cat5e/Cat6.";
+
+          var limitText = "Up to " + r.maxSat + " total satellites per router (max " + r.daisy + " in a wireless daisy chain).";
+          if (totalCount > r.maxSat) {
+            if (r.gen === "wifi5") {
+              limitText = "Exceeds typical limit: Wi-Fi 5 supports up to 6 satellites (max 2 in a wireless daisy chain).";
+            } else if (isWired) {
+              limitText = totalCount + " satellites exceeds the 4-node wireless guideline; a 5th or 6th node typically requires Ethernet backhaul, as you selected.";
+            } else {
+              level = (level === "ok") ? "warn" : level;
+              limitText = "Count warning: " + totalCount + " satellites exceeds the 4-satellite wireless recommendation for " + GEN_LABELS[r.gen] + ". A 5th or 6th satellite typically requires wired Ethernet backhaul.";
+            }
+          } else if (totalCount >= 3 && !isWired) {
+            limitText += " Keep no more than " + r.daisy + " hops in a single wireless daisy chain.";
+          }
+          details.push({ k: "Node & daisy-chain limit", v: limitText });
+          details.push({ k: "Recommended spacing", v: spacing });
+        }
+
+        if (r.eos || s.eos) {
+          details.push({
+            k: "End-of-Support notice (June 2026)",
+            v: "NETGEAR's June 2026 security advisory marked RBR50, RBS50, and RBS10 as End-of-Support with no further security updates planned (after RBR50/RBS50 received firmware V2.7.6.6 in January 2026). Check status before spending money on used units."
+          });
+        }
+
+        return {
+          level: level,
+          tag: tag,
+          title: title,
+          summary: summary,
+          details: details,
+          alts: r.full.slice()
+        };
+      }
+
+      if (typeof module !== "undefined" && module.exports) {
+        module.exports = { ROUTERS: ROUTERS, SATELLITES: SATELLITES, evaluatePairing: evaluatePairing };
+        return;
+      }
+
+      var routerSelect = document.getElementById("routerSelect");
+      var satSelect = document.getElementById("satSelect");
+      var satCount = document.getElementById("satCount");
+      var wiredToggle = document.getElementById("wiredToggle");
+      var verdictBox = document.getElementById("verdictBox");
+      var verdictTag = document.getElementById("verdictTag");
+      var verdictTitle = document.getElementById("verdictTitle");
+      var verdictSummary = document.getElementById("verdictSummary");
+      var detailList = document.getElementById("detailList");
+      var altBox = document.getElementById("altBox");
+
+      function populateGrouped(selectEl, items, order) {
+        order.forEach(function (g) {
+          var subset = items.filter(function (x) { return x.gen === g; });
+          if (!subset.length) return;
+          var og = document.createElement("optgroup");
+          og.label = GEN_LABELS[g];
+          subset.forEach(function (item) {
+            var opt = document.createElement("option");
+            opt.value = item.code;
+            opt.textContent = item.label;
+            og.appendChild(opt);
+          });
+          selectEl.appendChild(og);
+        });
+      }
+
+      populateGrouped(routerSelect, ROUTERS, ["wifi7", "wifi6e", "wifi6", "wifi5", "pro", "third"]);
+      populateGrouped(satSelect, SATELLITES, ["wifi7", "wifi6e", "wifi6", "wifi5", "pro"]);
+
+      routerSelect.value = "RBR750";
+      satSelect.value = "RBS750";
+
+      function render() {
+        var res = evaluatePairing(routerSelect.value, satSelect.value, parseInt(satCount.value, 10), wiredToggle.checked);
+        verdictBox.className = "verdict " + res.level;
+        verdictTag.textContent = res.tag;
+        verdictTitle.textContent = res.title;
+        verdictSummary.textContent = res.summary;
+
+        while (detailList.firstChild) detailList.removeChild(detailList.firstChild);
+        res.details.forEach(function (d) {
+          var li = document.createElement("li");
+          var st = document.createElement("strong");
+          st.textContent = d.k;
+          var tx = document.createTextNode(d.v);
+          li.appendChild(st);
+          li.appendChild(tx);
+          detailList.appendChild(li);
+        });
+
+        while (altBox.firstChild) altBox.removeChild(altBox.firstChild);
+        if (res.alts.length) {
+          var label = document.createElement("div");
+          label.style.marginBottom = "6px";
+          var b = document.createElement("strong");
+          b.textContent = "Fully compatible satellites for " + routerSelect.value + ":";
+          label.appendChild(b);
+          altBox.appendChild(label);
+          res.alts.forEach(function (code) {
+            var pill = document.createElement("span");
+            pill.className = "code-pill";
+            pill.textContent = code;
+            altBox.appendChild(pill);
+          });
+        }
+      }
+
+      document.getElementById("checkBtn").addEventListener("click", render);
+      routerSelect.addEventListener("change", render);
+      satSelect.addEventListener("change", render);
+      satCount.addEventListener("change", render);
+      wiredToggle.addEventListener("change", render);
+
+      document.getElementById("resetBtn").addEventListener("click", function () {
+        routerSelect.value = "RBR750";
+        satSelect.value = "RBS750";
+        satCount.value = "2";
+        wiredToggle.checked = false;
+        render();
+      });
+
+      var chips = document.querySelectorAll(".chip");
+      chips.forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          routerSelect.value = chip.getAttribute("data-r");
+          satSelect.value = chip.getAttribute("data-s");
+          render();
+        });
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
