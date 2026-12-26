@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orbi Pulsing White Light Triage &amp; Boot Flowchart | OrbiWiki</title>
+  <meta name="description" content="Tell a normal NETGEAR Orbi boot or post-reset setup state apart from a frozen pulsing white boot hang. Interactive flowchart covering cable-free power cycles, sync loops, 15-second resets, and TFTP recovery.">
+  <link rel="canonical" href="https://orbiwiki.github.io/orbi-pulsing-white-flowchart.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="OrbiWiki Tools">
+  <meta property="og:title" content="Orbi Pulsing White Light Triage &amp; Boot Flowchart">
+  <meta property="og:description" content="Interactive boot-hang vs. normal startup flowchart for NETGEAR Orbi routers and satellites stuck on pulsing white.">
+  <meta property="og:url" content="https://orbiwiki.github.io/orbi-pulsing-white-flowchart.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Orbi Pulsing White Light Triage &amp; Boot Flowchart">
+  <meta name="twitter:description" content="Isolate normal startup, post-reset setup, sync loops, and boot hangs on consumer NETGEAR Orbi units.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Orbi Pulsing White Light Triage & Boot Flowchart",
+        "url": "https://orbiwiki.github.io/orbi-pulsing-white-flowchart.html",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "isAccessibleForFree": true,
+        "browserRequirements": "Requires JavaScript for interactive triage",
+        "description": "Client-side flowchart tool separating normal NETGEAR Orbi boot and post-reset states from frozen pulsing white boot hangs, with escalation steps through TFTP recovery.",
+        "publisher": {
+          "@type": "Organization",
+          "name": "OrbiWiki",
+          "url": "https://orbiwiki.com"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "OrbiWiki Tools",
+            "item": "https://orbiwiki.github.io/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Pulsing White Flowchart",
+            "item": "https://orbiwiki.github.io/orbi-pulsing-white-flowchart.html"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --panel: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --ok: #15803d;
+      --ok-soft: #f0fdf4;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --crit: #b91c1c;
+      --crit-soft: #fef2f2;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.58;
+    }
+
+    header {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 24px 20px;
+      border-bottom: 4px solid var(--accent);
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      margin: 0 0 6px;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #93c5fd;
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .sub {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 0.97rem;
+      max-width: 72ch;
+    }
+
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px 20px 44px;
+    }
+
+    .triage-grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .seg.three {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .seg button {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--ink);
+      border-radius: 7px;
+      padding: 8px 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .seg button.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.9rem;
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    .status-box {
+      border-radius: 8px;
+      padding: 14px 16px;
+      border: 1px solid #bfdbfe;
+      background: var(--accent-soft);
+      margin-bottom: 14px;
+    }
+
+    .status-box.ok {
+      border-color: #86efac;
+      background: var(--ok-soft);
+    }
+
+    .status-box.warn {
+      border-color: #fcd34d;
+      background: var(--warn-soft);
+    }
+
+    .status-box.crit {
+      border-color: #fca5a5;
+      background: var(--crit-soft);
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .status-box.ok .tag { color: var(--ok); }
+    .status-box.warn .tag { color: var(--warn); }
+    .status-box.crit .tag { color: var(--crit); }
+
+    .status-box h2 {
+      margin: 0 0 6px;
+      font-size: 1.15rem;
+      line-height: 1.25;
+    }
+
+    .status-box p {
+      margin: 0;
+      font-size: 0.92rem;
+    }
+
+    ol.steps {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 0.92rem;
+    }
+
+    ol.steps li {
+      margin-bottom: 8px;
+    }
+
+    .section {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 22px;
+      margin-bottom: 20px;
+    }
+
+    .section h2 {
+      margin: 0 0 12px;
+      font-size: 1.18rem;
+    }
+
+    .section p {
+      margin: 0 0 12px;
+      font-size: 0.94rem;
+    }
+
+    .section p:last-child {
+      margin-bottom: 0;
+    }
+
+    .svg-wrap {
+      overflow-x: auto;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: #f1f5f9;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    code {
+      font-family: var(--mono);
+      font-size: 0.85em;
+      background: #f1f5f9;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    a.inline-link {
+      color: #1d4ed8;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    a.inline-link:hover {
+      color: var(--ink);
+    }
+
+    footer {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px 20px 38px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    @media (max-width: 800px) {
+      .triage-grid { grid-template-columns: 1fr; }
+      .table-wrap { overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <nav aria-label="Tools navigation" style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:12px;font-size:0.84rem;">
+        <a href="./" style="color:#cbd5e1;text-decoration:none;font-weight:600;padding-bottom:2px;border-bottom:2px solid transparent;">Pairing Checker</a>
+        <a href="./orbi-ap-mode-ip-finder.html" style="color:#cbd5e1;text-decoration:none;font-weight:600;padding-bottom:2px;border-bottom:2px solid transparent;">AP Mode IP Finder</a>
+        <a href="./orbi-pulsing-white-flowchart.html" style="color:#ffffff;text-decoration:none;font-weight:600;padding-bottom:2px;border-bottom:2px solid #60a5fa;">Pulsing White Flowchart</a>
+      </nav>
+      <p class="eyebrow">OrbiWiki Tools</p>
+      <h1>Orbi Pulsing White Light Triage &amp; Boot Flowchart</h1>
+      <p class="sub">Slow blinking white normally lasts 2 to 4 minutes while a NETGEAR Orbi router or satellite boots, updates firmware, or syncs. If it passes 10 minutes with no Wi-Fi, escalate step by step without bricking an active flash.</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="triage-grid" aria-label="Interactive boot triage">
+      <div class="card">
+        <div class="field">
+          <label>Which Orbi unit?</label>
+          <div class="seg" role="group" aria-label="Unit selector">
+            <button type="button" class="active" data-unit="router">Router (RBR / RBE)</button>
+            <button type="button" data-unit="satellite">Satellite (RBS / RBE)</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>How long has it pulsed white?</label>
+          <div class="seg three" role="group" aria-label="Duration selector">
+            <button type="button" data-dur="under5">&lt; 5 min</button>
+            <button type="button" class="active" data-dur="5to10">5 to 10 min</button>
+            <button type="button" data-dur="over10">10+ min</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="triggerSel">What happened right before this?</label>
+          <select id="triggerSel">
+            <option value="boot">Normal power-on or firmware update</option>
+            <option value="reset">Factory reset was just pressed</option>
+            <option value="unknown">No change / unknown (stuck suddenly)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card" aria-live="polite">
+        <div class="status-box warn" id="statusBox">
+          <span class="tag" id="statusTag">Watch &amp; Verify</span>
+          <h2 id="statusTitle">Wait up to 10 minutes before pulling power</h2>
+          <p id="statusDesc">Firmware updates can take several minutes longer than a standard boot. Never unplug mid-flash unless it is clearly frozen past 10 minutes.</p>
+        </div>
+        <ol class="steps" id="stepsList"></ol>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Escalation Flowchart</h2>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 880 170" width="100%" role="img" aria-labelledby="fc-title">
+          <title id="fc-title">Orbi pulsing white escalation flowchart</title>
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+            </marker>
+          </defs>
+          <rect x="8" y="34" width="156" height="92" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+          <text x="86" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">1. Wait 5 to 10 min</text>
+          <text x="86" y="84" text-anchor="middle" font-size="11" fill="#334155">Rule out active update</text>
+          <text x="86" y="100" text-anchor="middle" font-size="11" fill="#334155">or ORBIxx setup SSID</text>
+
+          <line x1="164" y1="80" x2="188" y2="80" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+
+          <rect x="190" y="34" width="158" height="92" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+          <text x="269" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">2. 60s Power Drain</text>
+          <text x="269" y="84" text-anchor="middle" font-size="11" fill="#334155">Unplug power and ALL</text>
+          <text x="269" y="100" text-anchor="middle" font-size="11" fill="#334155">Ethernet cables 60s</text>
+
+          <line x1="348" y1="80" x2="372" y2="80" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+
+          <rect x="374" y="34" width="156" height="92" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+          <text x="452" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">3. Same-Room Sync</text>
+          <text x="452" y="84" text-anchor="middle" font-size="11" fill="#334155">(Satellites only) Press</text>
+          <text x="452" y="100" text-anchor="middle" font-size="11" fill="#334155">Sync on router, then sat</text>
+
+          <line x1="530" y1="80" x2="554" y2="80" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+
+          <rect x="556" y="34" width="150" height="92" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+          <text x="631" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">4. 10-15s Reset</text>
+          <text x="631" y="84" text-anchor="middle" font-size="11" fill="#334155">Power ON; hold pinhole</text>
+          <text x="631" y="100" text-anchor="middle" font-size="11" fill="#334155">until LED blinks amber</text>
+
+          <line x1="706" y1="80" x2="730" y2="80" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+
+          <rect x="732" y="34" width="140" height="92" rx="8" fill="#0f172a" stroke="#0f172a" stroke-width="1.5"/>
+          <text x="802" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#f8fafc">5. TFTP Flash</text>
+          <text x="802" y="84" text-anchor="middle" font-size="11" fill="#cbd5e1">PC 192.168.1.10</text>
+          <text x="802" y="100" text-anchor="middle" font-size="11" fill="#cbd5e1">Port 69 to .1.1</text>
+        </svg>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>White Ring Light States: Normal vs. Frozen</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ring Behavior</th>
+              <th>Status</th>
+              <th>What It Means</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Flashing white, then turns off</td>
+              <td>Normal (Router)</td>
+              <td>Boot completed and WAN internet connected.</td>
+            </tr>
+            <tr>
+              <td>Flashing white, then solid blue</td>
+              <td>Normal (Satellite)</td>
+              <td>Satellite booted and synced with strong backhaul (blue turns off after ~3 min).</td>
+            </tr>
+            <tr>
+              <td>Pulsing white after a reset</td>
+              <td>Waiting for Setup</td>
+              <td>Factory reset finished; join the bottom-sticker <code>ORBIxx</code> Wi-Fi and open <code>192.168.1.1</code> or <code>10.168.168.1</code>.</td>
+            </tr>
+            <tr>
+              <td>Pulsing white for 10+ minutes</td>
+              <td>Boot Hang / Error</td>
+              <td>OS failed to finish booting (corrupted firmware, shorted Ethernet cable, or failing 12V brick).</td>
+            </tr>
+            <tr>
+              <td>Solid white (never changes)</td>
+              <td>Ready or Frozen</td>
+              <td>Normal briefly when ready for setup; permanently solid with no <code>ORBIxx</code> SSID points to a frozen bootloader.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Last Resort: When the Reset Pinhole Never Blinks Amber</h2>
+      <p>If holding the rear <strong>Reset</strong> pinhole for 10 to 15 seconds never makes the Power LED blink amber (on wall-plug satellites, the ring LED blinks amber instead), or the unit immediately drops back into a pulsing white loop after resetting, NVRAM wipe is not enough. Test with a matching 12V power adapter first to rule out a dying power brick.</p>
+      <p>When the power brick is healthy and Reset still fails, follow the <a class="inline-link" href="https://orbiwiki.com/orbi-pulsing-white-light">Orbi TFTP recovery procedure</a> over wired Ethernet from a Windows PC set to static IP <code>192.168.1.10</code> (mask <code>255.255.255.0</code>, gateway <code>192.168.1.1</code>), pushing the extracted <code>.chk</code> or <code>.img</code> file to <code>192.168.1.1</code> on Port <code>69</code> while the rear Power LED flashes amber in recovery mode.</p>
+    </section>
+  </main>
+
+  <footer>
+    OrbiWiki is an independent NETGEAR Orbi reference and is not affiliated with NETGEAR, Inc. LED patterns and recovery timing can vary slightly across Wi-Fi 5, 6, 6E, and 7 hardware.
+  </footer>
+
+  <script>
+    (function () {
+      var unit = "router";
+      var dur = "5to10";
+      var triggerSel = document.getElementById("triggerSel");
+      var statusBox = document.getElementById("statusBox");
+      var statusTag = document.getElementById("statusTag");
+      var statusTitle = document.getElementById("statusTitle");
+      var statusDesc = document.getElementById("statusDesc");
+      var stepsList = document.getElementById("stepsList");
+
+      function setSteps(items) {
+        while (stepsList.firstChild) stepsList.removeChild(stepsList.firstChild);
+        items.forEach(function (t) {
+          var li = document.createElement("li");
+          li.textContent = t;
+          stepsList.appendChild(li);
+        });
+      }
+
+      function render() {
+        var trg = triggerSel.value;
+        var cls = "warn";
+        var tag = "";
+        var title = "";
+        var desc = "";
+        var steps = [];
+
+        if (trg === "reset") {
+          cls = "ok";
+          tag = "Expected Post-Reset State";
+          title = "Waiting for initial setup, not frozen";
+          desc = "A pulsing white ring after a factory reset stays on until you join the default ORBIxx network and finish setup.";
+          steps = [
+            "Check your phone or laptop Wi-Fi list for the default ORBIxx network printed on the bottom sticker.",
+            "Join ORBIxx (turn on Airplane Mode with Wi-Fi back ON if using a phone) and open the Orbi app or http://192.168.1.1 / http://10.168.168.1.",
+            "If this is a satellite, wait 2 minutes after boot, then press Sync on the main router followed by Sync on the satellite within 2 minutes."
+          ];
+        } else if (dur === "under5") {
+          cls = "ok";
+          tag = "Normal Boot Window";
+          title = "Give it a full 5 minutes without unplugging";
+          desc = "Standard Orbi startup takes 2 to 4 minutes. Pulling power during an active firmware update is the fastest way to corrupt flash memory.";
+          steps = [
+            "Wait until minute 5 before changing any cables or buttons.",
+            unit === "router"
+              ? "On a healthy router, the white ring turns off once boot and internet negotiation complete."
+              : "On a healthy satellite, the white ring shifts to solid blue (then turns off after about 3 minutes)."
+          ];
+        } else if (dur === "5to10" && trg === "boot") {
+          cls = "warn";
+          tag = "Watch & Wait";
+          title = "Allow up to 10 minutes in case a firmware update is running";
+          desc = "Automatic or manual updates take longer than a regular restart. Wait past the 10-minute mark before cutting power.";
+          steps = [
+            "Keep power connected until 10 minutes have elapsed since pulsing started.",
+            "Check whether the default ORBIxx Wi-Fi appeared (if yes, setup was reset and needs reconfiguration).",
+            unit === "satellite"
+              ? "If still pulsing white at 10+ minutes, move the satellite into the same room as the main router and test the Sync buttons."
+              : "If still pulsing white at 10+ minutes with zero Wi-Fi, escalate to the 60-second cable-free power drain."
+          ];
+        } else if (unit === "satellite") {
+          cls = "crit";
+          tag = "Satellite Boot / Sync Loop";
+          title = "Drain power without Ethernet, then test same-room Sync";
+          desc = "Satellites pulsing white past 5 to 10 minutes are usually stuck searching for backhaul or hung on a bad cable or firmware build.";
+          steps = [
+            "Unplug the satellite power cord and disconnect ALL Ethernet cables for a full 60 seconds.",
+            "Move the satellite into the same room as the main Orbi router, plug in power only, and wait 2 minutes.",
+            "Press Sync on the back of the main router, then press Sync on the satellite within 2 minutes; wait 3 minutes for solid blue.",
+            "If it stays stuck pulsing white, hold the rear Reset pinhole 10 to 15 seconds (power ON) until the Power LED blinks amber (ring blinks amber on wall-plug units), then wait 3 to 4 minutes.",
+            "If Reset never blinks amber, test a matching 12V power brick or move on to TFTP firmware recovery below."
+          ];
+        } else {
+          cls = "crit";
+          tag = "Router Boot Hang";
+          title = "Run a 60-second cable-free drain before resetting";
+          desc = "A router stuck pulsing white past 10 minutes with no Wi-Fi points to a shorted Ethernet cable, corrupt NVRAM, corrupt firmware, or a failing 12V power adapter.";
+          steps = [
+            "Unplug the power adapter from both the router and wall outlet, and disconnect ALL Ethernet cables temporarily.",
+            "Wait a full 60 seconds for capacitors to drain, reconnect power only, and wait 4 minutes.",
+            "If still pulsing white, keep power ON and hold the recessed Reset pinhole 10 to 15 seconds until the rear Power LED blinks amber.",
+            "Wait 3 to 4 minutes for reboot to complete; if Reset never blinks amber or the loop returns, test a matching 12V adapter and escalate to TFTP recovery below."
+          ];
+        }
+
+        statusBox.className = "status-box " + cls;
+        statusTag.textContent = tag;
+        statusTitle.textContent = title;
+        statusDesc.textContent = desc;
+        setSteps(steps);
+      }
+
+      document.querySelectorAll("[data-unit]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("[data-unit]").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          unit = btn.getAttribute("data-unit");
+          render();
+        });
+      });
+
+      document.querySelectorAll("[data-dur]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("[data-dur]").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          dur = btn.getAttribute("data-dur");
+          render();
+        });
+      });
+
+      triggerSel.addEventListener("change", render);
+      render();
+    })();
+  </script>
+</body>
+</html>
